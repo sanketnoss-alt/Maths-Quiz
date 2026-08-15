@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Add Questions</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #eef2f5; padding: 15px; margin: 0; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 500px; margin: auto; }
+        h2 { color: #007bff; text-align: center; margin-top: 0; }
+        label { font-weight: bold; display: block; margin-top: 10px; font-size: 14px; }
+        input, textarea, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; background: #28a745; color: white; border: none; padding: 12px; font-size: 16px; border-radius: 6px; margin-top: 18px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Add Question (Admin Panel)</h2>
+    
+    <label>Test Set Chunein Ya Naya Likhein:</label>
+    <input type="text" id="testId" placeholder="Jaise: Test_1, Test_2, Mock_25_A">
+
+    <label>Sawaal (Question):</label>
+    <textarea id="question" rows="3" placeholder="Sawaal yahan likhein..."></textarea>
+
+    <label>Option A:</label> <input type="text" id="optA">
+    <label>Option B:</label> <input type="text" id="optB">
+    <label>Option C:</label> <input type="text" id="optC">
+    <label>Option D:</label> <input type="text" id="optD">
+
+    <label>Sahi Jawab (Correct Option):</label>
+    <select id="correctOpt">
+        <option value="A">Option A</option>
+        <option value="B">Option B</option>
+        <option value="C">Option C</option>
+        <option value="D">Option D</option>
+    </select>
+
+    <label>Solution / Method:</label>
+    <textarea id="solution" rows="3" placeholder="Step-by-step solution..."></textarea>
+
+    <button onclick="saveQuestion()">Save Question</button>
+</div>
+
+<script>
+    const FIREBASE_URL = "https://mymocktest-1042b-default-rtdb.firebaseio.com"; 
+
+    async function saveQuestion() {
+        const testId = document.getElementById('testId').value.trim() || "Test_1";
+        const qData = {
+            question: document.getElementById('question').value,
+            a: document.getElementById('optA').value,
+            b: document.getElementById('optB').value,
+            c: document.getElementById('optC').value,
+            d: document.getElementById('optD').value,
+            answer: document.getElementById('correctOpt').value,
+            solution: document.getElementById('solution').value
+        };
+
+        if(!qData.question || !qData.a || !qData.b) {
+            alert("Sawaal aur options bharein!");
+            return;
+        }
+
+        // Test ID ke andar question save hoga
+        const response = await fetch(`${FIREBASE_URL}/tests/${testId}.json`, {
+            method: 'POST',
+            body: JSON.stringify(qData),
+            headers: { 'Content-Type': 'application/json' }
+        });
+
+        if(response.ok) {
+            alert(`Sawaal "${testId}" me save ho gaya!`);
+            document.getElementById('question').value = '';
+            document.getElementById('optA').value = '';
+            document.getElementById('optB').value = '';
+            document.getElementById('optC').value = '';
+            document.getElementById('optD').value = '';
+            document.getElementById('solution').value = '';
+        }
+    }
+</script>
+
+</body>
+</html>

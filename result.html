@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detailed Analysis</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #f3f4f6; margin: 0; padding: 15px; }
+        .container { max-width: 600px; margin: auto; }
+        
+        .score-card { background: linear-gradient(135deg, #0284c7, #0369a1); color: white; padding: 20px; border-radius: 16px; text-align: center; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3); margin-bottom: 20px; }
+        .score-num { font-size: 36px; font-weight: 700; margin: 10px 0; }
+        .stats-grid { display: flex; justify-content: space-around; margin-top: 15px; background: rgba(255,255,255,0.15); padding: 10px; border-radius: 12px; }
+        .stat-box { text-align: center; }
+        .stat-val { font-size: 18px; font-weight: 700; }
+        .stat-lbl { font-size: 11px; opacity: 0.9; }
+
+        h3 { color: #1e293b; margin-bottom: 12px; }
+        .sol-card { background: white; padding: 18px; border-radius: 14px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .q-header-sol { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .q-title { font-weight: 600; color: #1e293b; font-size: 15px; }
+        .time-tag { background: #f1f5f9; color: #475569; font-size: 12px; padding: 4px 8px; border-radius: 6px; font-weight: 600; }
+        
+        .ans-badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+        .badge-user { background: #e0f2fe; color: #0369a1; }
+        .badge-correct { background: #dcfce7; color: #15803d; }
+        .badge-wrong { background: #fee2e2; color: #b91c1c; }
+        .solution-box { background: #f8fafc; border-left: 4px solid #0284c7; padding: 10px 12px; margin-top: 10px; border-radius: 4px; font-size: 13px; color: #334155; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="score-card">
+        <div>Overall Result</div>
+        <div class="score-num" id="score-text">0 / 0</div>
+        <div class="stats-grid">
+            <div class="stat-box"><div class="stat-val" id="correct-cnt">0</div><div class="stat-lbl">Correct</div></div>
+            <div class="stat-box"><div class="stat-val" id="wrong-cnt">0</div><div class="stat-lbl">Incorrect</div></div>
+            <div class="stat-box"><div class="stat-val" id="total-time">0s</div><div class="stat-lbl">Total Time</div></div>
+        </div>
+    </div>
+
+    <h3>Detailed Solutions & Time Spent</h3>
+    <div id="solutions-container"></div>
+</div>
+
+<script>
+    const userAnswers = JSON.parse(localStorage.getItem('userAnswers')) || {};
+    const questions = JSON.parse(localStorage.getItem('questionsData')) || [];
+    const questionTimeSpent = JSON.parse(localStorage.getItem('questionTimeSpent')) || {};
+    const totalOverallTime = localStorage.getItem('totalOverallTime') || 0;
+
+    let correctCount = 0;
+    let wrongCount = 0;
+    let solHtml = '';
+
+    questions.forEach((q, idx) => {
+        let userAns = userAnswers[idx];
+        let correctAns = q.answer;
+        let isCorrect = userAns === correctAns;
+        let qTime = questionTimeSpent[idx] || 0;
+
+        if (userAns) {
+            if (isCorrect) correctCount++;
+            else wrongCount++;
+        }
+
+        let userBadge = userAns 
+            ? `<span class="ans-badge ${isCorrect ? 'badge-correct' : 'badge-wrong'}">Aapka Jawab: Option ${userAns}</span>` 
+            : `<span class="ans-badge badge-user">Aapne Jawab Nahi Diya</span>`;
+
+        solHtml += `
+            <div class="sol-card">
+                <div class="q-header-sol">
+                    <div class="q-title">Q${idx + 1}. ${q.question}</div>
+                    <div class="time-tag">⏱️ ${qTime} sec</div>
+                </div>
+                <div>${userBadge}</div>
+                <div><span class="ans-badge badge-correct">Sahi Jawab: Option ${correctAns}</span></div>
+                <div class="solution-box">
+                    <strong>Solution / Method:</strong><br>
+                    ${q.solution ? q.solution : "Solution nahi diya gaya hai."}
+                </div>
+            </div>`;
+    });
+
+    // Score & Total Time Display
+    document.getElementById('score-text').innerText = `${correctCount} / ${questions.length}`;
+    document.getElementById('correct-cnt').innerText = correctCount;
+    document.getElementById('wrong-cnt').innerText = wrongCount;
+    
+    let mins = Math.floor(totalOverallTime / 60);
+    let secs = totalOverallTime % 60;
+    document.getElementById('total-time').innerText = `${mins}m ${secs}s`;
+
+    document.getElementById('solutions-container').innerHTML = solHtml;
+</script>
+
+</body>
+</html>
